@@ -2,12 +2,69 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <title>Привет</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мой сайт — Galacsicx</title>
+    <style>
+        body {
+            background-color: #1e1f22;
+            color: #ffffff;
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .card {
+            background-color: #2b2d31;
+            padding: 30px 40px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+        .id-box {
+            background-color: #111214;
+            padding: 10px 16px;
+            border-radius: 6px;
+            font-family: monospace;
+            font-size: 16px;
+            margin: 15px 0;
+            color: #dbdee1;
+        }
+        button {
+            background-color: #5865f2;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #4752c4;
+        }
+    </style>
 </head>
 <body>
 
+    <div class="card">
+        <h1 id="greeting"></h1>
+        <p>Мой Discord ID:</p>
+        <div class="id-box" id="discord-id"></div>
+        <button onclick="copyId()">Скопировать ID</button>
+    </div>
+
     <script>
-        document.body.innerText = "привет";
+        const myId = "1469761461243871412";
+        
+        document.getElementById("greeting").innerText = "привет";
+        document.getElementById("discord-id").innerText = myId;
+
+        function copyId() {
+            navigator.clipboard.writeText(myId);
+            alert("ID скопирован: " + myId);
+        }
     </script>
 
 </body>
