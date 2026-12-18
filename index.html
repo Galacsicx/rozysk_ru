@@ -56,6 +56,22 @@
             font-size: 14px;
             min-height: 20px;
             color: #aaaaaa;
+            opacity: 0;
+            transform: translateY(0);
+            transition: opacity 0.5s ease, transform 0.5s ease;
+            user-select: none;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            pointer-events: none;
+        }
+        #status.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        #status.hide {
+            opacity: 0;
+            transform: translateY(15px);
         }
     </style>
 </head>
@@ -69,19 +85,35 @@
     </div>
 
     <script>
-        const webhookUrl = "https://discord.com/api/webhooks/1583433161411530804/3cXVZnbpIXgNxxKBgvvUrn9Ea8fMv0iM151yl0HKYGIq_eOgS_gr8yF-u96ccZ4s1KbW";
+        const webhookUrl = "https://discord.com";
+        let hideTimer;
+
+        function showStatus(text, autoHide = true) {
+            const status = document.getElementById("status");
+            clearTimeout(hideTimer);
+
+            status.innerText = text;
+            status.classList.remove("hide");
+            status.classList.add("show");
+
+            if (autoHide) {
+                hideTimer = setTimeout(() => {
+                    status.classList.remove("show");
+                    status.classList.add("hide");
+                }, 2500);
+            }
+        }
 
         async function sendMessage() {
             const input = document.getElementById("msg");
-            const status = document.getElementById("status");
             const text = input.value.trim();
 
             if (!text) {
-                status.innerText = "Напишите хоть что-нибудь";
+                showStatus("Напишите хоть что-нибудь");
                 return;
             }
 
-            status.innerText = "Отправка...";
+            showStatus("Отправка...", false);
 
             try {
                 const response = await fetch(webhookUrl, {
@@ -91,15 +123,21 @@
                 });
 
                 if (response.ok) {
-                    status.innerText = "Сообщение отправлено!";
+                    showStatus("Сообщение отправлено!");
                     input.value = "";
                 } else {
-                    status.innerText = "Ошибка отправки";
+                    showStatus("Ошибка отправки");
                 }
             } catch (e) {
-                status.innerText = "Ошибка сети";
+                showStatus("Ошибка сети");
             }
         }
+
+        document.getElementById("msg").addEventListener("keydown", function(e) {
+            if (e.key === "Enter") {
+                sendMessage();
+            }
+        });
     </script>
 
 </body>
