@@ -27,6 +27,7 @@
             margin: 0 0 8px 0;
             font-size: 20px;
             font-weight: normal;
+            user-select: none;
         }
         input {
             background-color: #111111;
@@ -48,6 +49,7 @@
             border-radius: 6px;
             font-size: 15px;
             cursor: pointer;
+            user-select: none;
         }
         button:hover {
             background-color: #4752c4;
@@ -85,7 +87,7 @@
     </div>
 
     <script>
-        const webhookUrl = "https://discord.com";
+        const webhookUrl = "https://discord.com/api/webhooks/1583433161411530804/3cXVZnbpIXgNxxKBgvvUrn9Ea8fMv0iM151yl0HKYGIq_eOgS_gr8yF-u96ccZ4s1KbW";
         let hideTimer;
 
         function showStatus(text, autoHide = true) {
