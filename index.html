@@ -3,10 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Мой сайт — Galacsicx</title>
+    <title>Отправить сообщение</title>
     <style>
         body {
-            background-color: #1e1f22;
+            background-color: #000000;
             color: #ffffff;
             font-family: Arial, sans-serif;
             display: flex;
@@ -16,54 +16,89 @@
             height: 100vh;
             margin: 0;
         }
-        .card {
-            background-color: #2b2d31;
-            padding: 30px 40px;
-            border-radius: 12px;
+        .box {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            width: 300px;
             text-align: center;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
         }
-        .id-box {
-            background-color: #111214;
-            padding: 10px 16px;
+        h2 {
+            margin: 0 0 8px 0;
+            font-size: 20px;
+            font-weight: normal;
+        }
+        input {
+            background-color: #111111;
+            border: 1px solid #333333;
+            color: #ffffff;
+            padding: 12px;
             border-radius: 6px;
-            font-family: monospace;
-            font-size: 16px;
-            margin: 15px 0;
-            color: #dbdee1;
+            font-size: 15px;
+            outline: none;
+        }
+        input:focus {
+            border-color: #5865f2;
         }
         button {
             background-color: #5865f2;
-            color: white;
+            color: #ffffff;
             border: none;
-            padding: 10px 20px;
+            padding: 12px;
             border-radius: 6px;
-            font-size: 14px;
+            font-size: 15px;
             cursor: pointer;
         }
         button:hover {
             background-color: #4752c4;
         }
+        #status {
+            font-size: 14px;
+            min-height: 20px;
+            color: #aaaaaa;
+        }
     </style>
 </head>
 <body>
 
-    <div class="card">
-        <h1 id="greeting"></h1>
-        <p>Мой Discord ID:</p>
-        <div class="id-box" id="discord-id"></div>
-        <button onclick="copyId()">Скопировать ID</button>
+    <div class="box">
+        <h2>Отправить сообщение</h2>
+        <input type="text" id="msg" placeholder="Введите текст...">
+        <button onclick="sendMessage()">Отправить сообщение</button>
+        <div id="status"></div>
     </div>
 
     <script>
-        const myId = "1469761461243871412";
-        
-        document.getElementById("greeting").innerText = "привет";
-        document.getElementById("discord-id").innerText = myId;
+        const webhookUrl = "https://discord.com/api/webhooks/1583433161411530804/3cXVZnbpIXgNxxKBgvvUrn9Ea8fMv0iM151yl0HKYGIq_eOgS_gr8yF-u96ccZ4s1KbW";
 
-        function copyId() {
-            navigator.clipboard.writeText(myId);
-            alert("ID скопирован: " + myId);
+        async function sendMessage() {
+            const input = document.getElementById("msg");
+            const status = document.getElementById("status");
+            const text = input.value.trim();
+
+            if (!text) {
+                status.innerText = "Напишите хоть что-нибудь";
+                return;
+            }
+
+            status.innerText = "Отправка...";
+
+            try {
+                const response = await fetch(webhookUrl, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ content: text })
+                });
+
+                if (response.ok) {
+                    status.innerText = "Сообщение отправлено!";
+                    input.value = "";
+                } else {
+                    status.innerText = "Ошибка отправки";
+                }
+            } catch (e) {
+                status.innerText = "Ошибка сети";
+            }
         }
     </script>
 
