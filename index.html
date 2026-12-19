@@ -15,13 +15,11 @@
             height: 100vh;
             margin: 0;
         }
-        /* Общий контейнер для профиля слева и формы справа */
         .container {
             display: flex;
             align-items: center;
-            gap: 80px; /* Расстояние между профилем и формой */
+            gap: 80px;
         }
-        /* Карточка профиля слева */
         .profile-card {
             display: flex;
             align-items: center;
@@ -46,7 +44,6 @@
             object-fit: cover;
             background-color: #222222;
         }
-        /* Индикатор статуса в Discord */
         .status-dot {
             position: absolute;
             bottom: 2px;
@@ -55,7 +52,7 @@
             height: 14px;
             border-radius: 50%;
             border: 3px solid #111111;
-            background-color: #747f8d; /* offline по умолчанию */
+            background-color: #747f8d;
         }
         .status-online { background-color: #23a55a; }
         .status-idle { background-color: #f0b232; }
@@ -78,7 +75,6 @@
             color: #888888;
         }
 
-        /* Форма отправки справа */
         .box {
             display: flex;
             flex-direction: column;
@@ -136,7 +132,6 @@
             transform: translateY(15px);
         }
 
-        /* Адаптация для телефонов: профиль встанет сверху, форма снизу */
         @media (max-width: 700px) {
             .container {
                 flex-direction: column;
@@ -148,7 +143,6 @@
 <body>
 
     <div class="container">
-        <!-- Блок профиля слева -->
         <div class="profile-card">
             <div class="avatar-wrapper">
                 <img id="discord-avatar" src="https://discordapp.com" alt="Avatar">
@@ -160,7 +154,6 @@
             </div>
         </div>
 
-        <!-- Форма справа -->
         <div class="box">
             <h2>Отправить сообщение</h2>
             <input type="text" id="msg" placeholder="Введите текст...">
@@ -171,10 +164,9 @@
 
     <script>
         const userId = "1475815503191605319";
-        const webhookUrl = "https://discord.com";
+        const webhookUrl = "https://discord.com/api/webhooks/1583433161411530804/3cXVZnbpIXgNxxKBgvvUrn9Ea8fMv0iM151yl0HKYGIq_eOgS_gr8yF-u96ccZ4s1KbW";
         let hideTimer;
 
-        // Загрузка профиля Discord через Lanyard API
         async function loadDiscordProfile() {
             try {
                 const res = await fetch(`https://lanyard.rest{userId}`);
@@ -184,11 +176,9 @@
                     const user = json.data.discord_user;
                     const status = json.data.discord_status;
 
-                    // Отображаемое имя и юзернейм
                     document.getElementById("discord-displayname").innerText = user.global_name || user.username;
                     document.getElementById("discord-username").innerText = `@${user.username}`;
 
-                    // Ссылка на аватар (поддержка анимированных .gif аватарок)
                     const avatarEl = document.getElementById("discord-avatar");
                     if (user.avatar) {
                         const ext = user.avatar.startsWith("a_") ? "gif" : "png";
@@ -197,19 +187,17 @@
                         avatarEl.src = `https://discordapp.com{Number(BigInt(user.id) >> 22n) % 6}.png`;
                     }
 
-                    // Цвет кружочка статуса
                     const statusEl = document.getElementById("discord-status");
                     statusEl.className = `status-dot status-${status}`;
                 } else {
-                    document.getElementById("discord-displayname").innerText = "Не найден в Lanyard";
-                    document.getElementById("discord-username").innerText = "Зайдите на discord.gg/lanyard";
+                    document.getElementById("discord-displayname").innerText = "Зайдите в Lanyard";
+                    document.getElementById("discord-username").innerText = "discord.gg/lanyard";
                 }
             } catch (err) {
-                document.getElementById("discord-displayname").innerText = "Ошибка загрузки";
+                document.getElementById("discord-displayname").innerText = "Ошибка сети / VPN";
             }
         }
 
-        // Загружаем профиль сразу и обновляем каждые 30 секунд
         loadDiscordProfile();
         setInterval(loadDiscordProfile, 30000);
 
