@@ -89,6 +89,8 @@
 
     <script>
         const webhookUrl = "https://discord.com/api/webhooks/1583433161411530804/3cXVZnbpIXgNxxKBgvvUrn9Ea8fMv0iM151yl0HKYGIq_eOgS_gr8yF-u96ccZ4s1KbW";
+        const botName = "White Bear";
+        const botAvatar = "https://discordapp.com";
         let hideTimer;
 
         function showStatus(text, autoHide = true) {
@@ -122,7 +124,11 @@
                 const response = await fetch(webhookUrl, {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ content: text })
+                    body: JSON.stringify({
+                        content: text,
+                        username: botName,
+                        avatar_url: botAvatar
+                    })
                 });
 
                 if (response.ok) {
