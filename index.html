@@ -10,19 +10,81 @@
             color: #ffffff;
             font-family: Arial, sans-serif;
             display: flex;
-            flex-direction: column;
             align-items: center;
             justify-content: center;
             height: 100vh;
             margin: 0;
         }
+        /* Общий контейнер для профиля слева и формы справа */
+        .container {
+            display: flex;
+            align-items: center;
+            gap: 80px; /* Расстояние между профилем и формой */
+        }
+        /* Карточка профиля слева */
+        .profile-card {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            background-color: #111111;
+            border: 1px solid #222222;
+            padding: 16px 24px;
+            border-radius: 12px;
+            min-width: 240px;
+            user-select: none;
+        }
+        .avatar-wrapper {
+            position: relative;
+            width: 64px;
+            height: 64px;
+            flex-shrink: 0;
+        }
+        .avatar-wrapper img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            background-color: #222222;
+        }
+        /* Индикатор статуса в Discord */
+        .status-dot {
+            position: absolute;
+            bottom: 2px;
+            right: 2px;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            border: 3px solid #111111;
+            background-color: #747f8d; /* offline по умолчанию */
+        }
+        .status-online { background-color: #23a55a; }
+        .status-idle { background-color: #f0b232; }
+        .status-dnd { background-color: #f23f43; }
+        .status-offline { background-color: #747f8d; }
+
+        .profile-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            text-align: left;
+        }
+        .display-name {
+            font-size: 18px;
+            font-weight: bold;
+            color: #ffffff;
+        }
+        .username {
+            font-size: 14px;
+            color: #888888;
+        }
+
+        /* Форма отправки справа */
         .box {
             display: flex;
             flex-direction: column;
             gap: 12px;
             width: 300px;
             text-align: center;
-            margin-left: 550px;
         }
         h2 {
             margin: 0 0 8px 0;
@@ -63,9 +125,6 @@
             transform: translateY(0);
             transition: opacity 0.5s ease, transform 0.5s ease;
             user-select: none;
-            -webkit-user-select: none;
-            -moz-user-select: none;
-            -ms-user-select: none;
             pointer-events: none;
         }
         #status.show {
@@ -76,22 +135,83 @@
             opacity: 0;
             transform: translateY(15px);
         }
+
+        /* Адаптация для телефонов: профиль встанет сверху, форма снизу */
+        @media (max-width: 700px) {
+            .container {
+                flex-direction: column;
+                gap: 32px;
+            }
+        }
     </style>
 </head>
 <body>
 
-    <div class="box">
-        <h2>Отправить сообщение</h2>
-        <input type="text" id="msg" placeholder="Введите текст...">
-        <button onclick="sendMessage()">Отправить сообщение</button>
-        <div id="status"></div>
+    <div class="container">
+        <!-- Блок профиля слева -->
+        <div class="profile-card">
+            <div class="avatar-wrapper">
+                <img id="discord-avatar" src="https://discordapp.com" alt="Avatar">
+                <div id="discord-status" class="status-dot"></div>
+            </div>
+            <div class="profile-info">
+                <div id="discord-displayname" class="display-name">Загрузка...</div>
+                <div id="discord-username" class="username">@...</div>
+            </div>
+        </div>
+
+        <!-- Форма справа -->
+        <div class="box">
+            <h2>Отправить сообщение</h2>
+            <input type="text" id="msg" placeholder="Введите текст...">
+            <button onclick="sendMessage()">Отправить сообщение</button>
+            <div id="status"></div>
+        </div>
     </div>
 
     <script>
-        const webhookUrl = "https://discord.com/api/webhooks/1583433161411530804/3cXVZnbpIXgNxxKBgvvUrn9Ea8fMv0iM151yl0HKYGIq_eOgS_gr8yF-u96ccZ4s1KbW";
-        const botName = "White Bear";
-        const botAvatar = "https://discordapp.com";
+        const userId = "1475815503191605319";
+        const webhookUrl = "https://discord.com";
         let hideTimer;
+
+        // Загрузка профиля Discord через Lanyard API
+        async function loadDiscordProfile() {
+            try {
+                const res = await fetch(`https://lanyard.rest{userId}`);
+                const json = await res.json();
+
+                if (json.success && json.data) {
+                    const user = json.data.discord_user;
+                    const status = json.data.discord_status;
+
+                    // Отображаемое имя и юзернейм
+                    document.getElementById("discord-displayname").innerText = user.global_name || user.username;
+                    document.getElementById("discord-username").innerText = `@${user.username}`;
+
+                    // Ссылка на аватар (поддержка анимированных .gif аватарок)
+                    const avatarEl = document.getElementById("discord-avatar");
+                    if (user.avatar) {
+                        const ext = user.avatar.startsWith("a_") ? "gif" : "png";
+                        avatarEl.src = `https://discordapp.com{user.id}/${user.avatar}.${ext}?size=256`;
+                    } else {
+                        avatarEl.src = `https://discordapp.com{Number(BigInt(user.id) >> 22n) % 6}.png`;
+                    }
+
+                    // Цвет кружочка статуса
+                    const statusEl = document.getElementById("discord-status");
+                    statusEl.className = `status-dot status-${status}`;
+                } else {
+                    document.getElementById("discord-displayname").innerText = "Не найден в Lanyard";
+                    document.getElementById("discord-username").innerText = "Зайдите на discord.gg/lanyard";
+                }
+            } catch (err) {
+                document.getElementById("discord-displayname").innerText = "Ошибка загрузки";
+            }
+        }
+
+        // Загружаем профиль сразу и обновляем каждые 30 секунд
+        loadDiscordProfile();
+        setInterval(loadDiscordProfile, 30000);
 
         function showStatus(text, autoHide = true) {
             const status = document.getElementById("status");
@@ -124,11 +244,7 @@
                 const response = await fetch(webhookUrl, {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                        content: text,
-                        username: botName,
-                        avatar_url: botAvatar
-                    })
+                    body: JSON.stringify({ content: text })
                 });
 
                 if (response.ok) {
